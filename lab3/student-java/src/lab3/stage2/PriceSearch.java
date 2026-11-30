@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 final class PriceSearch {
-    private static final long STOP_BEFORE_DEADLINE = Duration.ofMillis(25).toNanos();
+    private static final long STOP_BEFORE_DEADLINE = Duration.ofMillis(15).toNanos();
     private static final long ANSWER_BEFORE_DEADLINE = Duration.ofMillis(5).toNanos();
 
     private final Search search;
