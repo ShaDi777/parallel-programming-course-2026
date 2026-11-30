@@ -24,7 +24,7 @@ P="$(sysctl -n hw.logicalcpu 2>/dev/null || nproc)"
 THREADS=(1 2 4 8 "$P" "$((P * 2))")
 ALL_QUERIES="1,2,6,11"                 # heavy Q1,Q2,Q6 + light Q11
 HEAVY="1,2,6"                          # used to pick the best task-size
-TASK_SIZES=(1 2 4 8 16 32 64 256 1024 4096 16384 1000000)
+TASK_SIZES=(1 2 4 8 16 32 64 256 1024 4096 16384 32768 65536 131072 262144 1000000)
 JAVA_OPTS=(-Xmx2g -cp "$CP")
 
 export LC_ALL=C
@@ -37,8 +37,8 @@ threshold_csv="$out/threshold.csv"
 speedup_csv="$out/speedup.csv"
 threadtime_csv="$out/threadtime.csv"
 
-rm -f "$threshold_csv" "$speedup_csv" "$threadtime_csv" "$log"
-exec > >(tee -a "$log") 2>&1
+rm -f "$threshold_csv" "$speedup_csv" "$threadtime_csv"
+exec > "$log" 2>&1
 
 echo "P (logical CPUs) = $P"
 echo "Threads: ${THREADS[*]}"
@@ -85,13 +85,16 @@ for cfg in "pool $pool_ts" "forkjoin $forkjoin_ts"; do
 done
 
 # --- 4. per-thread busy time at best task-size, on all four queries ---------
+# 10 repeats; make-plots.py plots the distribution of the median run
 for cfg in "pool $pool_ts" "forkjoin $forkjoin_ts"; do
   set -- $cfg
   impl="$1"; ts="$2"
-  echo "== $impl thread-time threads=$P task-size=$ts (queries $ALL_QUERIES) =="
-  java "${JAVA_OPTS[@]}" lab3.stage1.Stage1Main \
-    --impl "$impl" --threads "$P" --task-size "$ts" --queries "$ALL_QUERIES" \
-    --thread-time-csv "$threadtime_csv"
+  echo "== $impl thread-time threads=$P task-size=$ts (queries $ALL_QUERIES) x10 =="
+  for r in 1 2 3 4 5 6 7 8 9 10; do
+    java "${JAVA_OPTS[@]}" lab3.stage1.Stage1Main \
+      --impl "$impl" --threads "$P" --task-size "$ts" --queries "$ALL_QUERIES" \
+      --thread-time-csv "$threadtime_csv"
+  done
 done
 
 echo "ALL DONE"

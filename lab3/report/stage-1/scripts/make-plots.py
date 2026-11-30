@@ -108,16 +108,26 @@ for q in QUERIES:
 
 # ---------------------------------------------------------------------------
 # 3. Work per thread at best task-size, one plot per query
+#    threadtime.csv holds several repeats (one run per row-group, identifiable
+#    by its queryMs). The per-thread distribution of the MEDIAN run is plotted:
+#    a self-consistent single run, not a mix of different runs.
 # ---------------------------------------------------------------------------
 tt = load("threadtime.csv")
-print("\n=== thread busy time (ms, last run) ===")
+print("\n=== thread busy time (ms, distribution of the median run) ===")
 for q in QUERIES:
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
     for ax, (impl, name) in zip(axes, IMPLS):
         rows = [r for r in tt if r["impl"] == impl and r["query"] == q]
-        thread_list = sorted({r["thread"] for r in rows}, key=lambda n: -max(
-            float(r["busyMs"]) for r in rows if r["thread"] == n))
-        busy = [max(float(r["busyMs"]) for r in rows if r["thread"] == n)
+        # each repeat is one row-group with the same queryMs
+        runs = defaultdict(list)
+        for r in rows:
+            runs[r["queryMs"]].append(r)
+        median_qms = statistics.median(float(k) for k in runs)
+        run_rows = runs[min(runs, key=lambda k: abs(float(k) - median_qms))]
+        threads_seen = {r["thread"] for r in run_rows}
+        thread_list = sorted(threads_seen, key=lambda n: -max(
+            float(r["busyMs"]) for r in run_rows if r["thread"] == n))
+        busy = [max(float(r["busyMs"]) for r in run_rows if r["thread"] == n)
                 for n in thread_list]
         bars = ax.bar(range(len(busy)), busy, color=COLORS[impl])
         ax.set_title(f"{name} (task-size={best_ts[impl]})")
@@ -128,7 +138,7 @@ for q in QUERIES:
         for b, v in zip(bars, busy):
             ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.0f}",
                     ha="center", va="bottom", fontsize=7)
-        print(f"  {q} {impl:9s} min={min(busy)}ms max={max(busy)}ms "
+        print(f"  {q} {impl:9s} run={median_qms:.0f}ms min={min(busy)}ms max={max(busy)}ms "
               f"ratio={max(busy)/max(min(busy),1):.2f}")
     axes[0].set_ylabel("busy time per thread, ms")
     fig.suptitle(f"{q}: per-thread busy time at P threads")
