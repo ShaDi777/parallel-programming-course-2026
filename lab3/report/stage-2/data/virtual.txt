@@ -1,0 +1,10 @@
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 10 s + 3 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     250    239.8    280.6    280.7   0.00    28.80     98.98      0        0      0      37.9       29       0   HOLDS
+     50     500    226.8    280.2    280.5   0.00    20.60     99.20      0        0      0      37.2       29       0   HOLDS
+    100    1000    231.9    280.1    280.3   0.00    25.70     99.10      0        0      0      37.8       29       0   HOLDS
+    200    2000    223.5    279.7    280.4   0.00    23.55     99.14      0        0      0      37.2       29       0   HOLDS
+    300    3000    252.0    278.4    280.1   0.00    32.27     98.78      0        0      0      37.3       29       0   HOLDS
+    320    3200    273.3    277.8    280.1   0.00    42.78     98.12      0        0      0      37.5       29       0   HOLDS
+    340    3400    275.4    277.5    279.7   0.00    56.06     97.24      0        0      0      37.4       29       0   fails
+    360    3600    275.6    277.3    287.7   0.00    64.19     96.72      0        0      0      37.4       29       0   fails
