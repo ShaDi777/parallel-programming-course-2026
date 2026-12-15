@@ -1,0 +1,7 @@
+4. повторная доставка (seed=404, map=4, partitions=4)
+  отчёт (коп.): beauty=43245410, books=41662987, clothing=42029128, electronics=43276837, groceries=41605563, home=41419371, sports=42760706, toys=41805343
+  PAID=33422  shuffle=1233  по партициям=[306, 156, 156, 615]  DLQ=17 (уникальных 15)  повторных выдач=6
+  обрывы: chunk_0010 на APPEND, chunk_0042 на ACK, chunk_0055 на APPEND, chunk_0084 на ACK, chunk_0105 на APPEND, chunk_0126 на ACK
+  chunk_0042/books: попытка=1 tag=43 → shuffle[2][42] key=chunk_0042:books value=433137
+  chunk_0042/books: попытка=2 tag=47 → shuffle[2][46] key=chunk_0042:books value=433137
+PASS — 20 баллов
