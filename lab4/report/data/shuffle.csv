@@ -1,0 +1,5 @@
+level,shuffle,dlq,dlq_unique,redeliveries
+1,33422,0,0,0
+2,1200,0,0,0
+3,1200,15,15,0
+4,1233,17,15,6
